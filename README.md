@@ -1,102 +1,129 @@
-# Privacy leakage in encrypted RAG (CS 666)
+# Topic inference from encrypted retrieval logs
 
-**Question:** Can retrieval logs reveal whether someone is asking CS or Biology questions, even when the vectors are encrypted?
+Can an observer infer a user's topic from the document IDs returned by encrypted retrieval?
 
-We use synthetic teaching notes, Cloaked AI encrypted search, and an attacker that sees only allowed metadata. We measure query topics, session topics, and retrieval quality.
+We test two attacks: **known-label inference**, which starts with a small set of labeled document IDs, and **active probing**, which learns ID associations by issuing topic-specific questions without verified record labels. Both combine evidence across linked searches. Candidate topic names are public; this is not unrestricted discovery of an unknown topic taxonomy.
 
-[Experiment and results](EXPERIMENT_OVERVIEW.md) · [Implementation plan](IMPLEMENTATION_PLAN.md) · [Threat model](docs/01_THREAT_MODEL.md) · [Slides and write-up](https://drive.google.com/drive/folders/1j-pPfdrZEiP8DRtYN23oMuouo9cy1THd)
+The experiments use BGE embeddings and the **IronCore Alloy SDK / Cloaked AI** for local vector encryption, with plaintext controls and three encrypted keys at approximation factor 1.5. Retrieval runs locally over encrypted vectors; no hosted service or answer-generation model is required. The attacker receives ID-only traces, its own probe intents and any explicitly disclosed labels. Target query text, private documents, embeddings and keys remain outside its view.
 
-## Current progress
-
-| Piece | Status |
-|-------|--------|
-| Plaintext and Cloaked retrieval | Working, with matched data and queries |
-| Log-only attacker | Working: direct voting and co-retrieval clustering |
-| Known-label budgets | Compared 0, 1, 2, and 4 chunks per topic |
-| Query and session evaluation | 48 questions; simulated five-question sessions. These questions are development data for Phase 2. |
-| Retrieval relevance | Precision@3 and nDCG@3 with synthetic author-defined judgments |
-| Defense and cost comparison | Working trace simulation with explicit observer controls |
-| Phase 2 attacks and exact-ID matching | Development comparisons done; current exports have no exact cross-topic ID matches |
-| Larger corpus, relevance review, and final report | WIP |
-
-The current study finds stronger topic inference as the attacker knows more chunk labels. At factor 1.5 with four known chunks per topic, direct voting averages about **75% query accuracy** and **80% session accuracy**. See the results for the setup and limits.
+Read [RESULTS.md](RESULTS.md) for findings and limits, and [REFERENCES.md](REFERENCES.md) for sources and attribution.
 
 ## Setup
 
-Use Python 3.10+ and run from the repository root:
+Run from the repository root with Python 3.10+:
 
-```bash
+```sh
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements-encoder.txt
 ```
 
-Create a gitignored `.env` file:
+For repeatable key families, copy `.env.example` to `.env` if you do not already have one. Generate a key with the command below and paste it into `CLOAK_VECTOR_SECRET`:
 
-```text
-CLOAK_VECTOR_SECRET=<64 hex characters>
+```sh
+python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Generate a 32-byte key with `python -c "import secrets; print(secrets.token_hex(32))"`. Reusing it repeats the key configuration; SDK encryption still uses fresh randomness. Without a configured key, the demo generates a temporary one. Raw keys are never exported to results.
+Keep `.env` private. With no configured secret, the experiment generates an ephemeral key. Datasets, model weights and generated runs are excluded from Git.
 
-## Run the current evaluation
+## Download
 
-```bash
-python evaluate_project.py results/project_evaluation
+Download the pinned BGE encoder and the two main datasets:
+
+```sh
+python -m experiments download-model
+python -m experiments download cqadupstack multidoc2dial
 ```
 
-This uses 24 private chunks, 24 context query types, and 48 separate test questions. It compares both attackers on identical logs across three views: counts, unordered IDs, and ranked IDs. It varies known-label selection over ten draws and uses five keys at factors 1.5 and 7.2. Each simulated session contains four questions from one topic and one from the other.
+Completed dataset downloads are reused. CQADupStack uses the official BEIR Hugging Face mirror. Source revisions and checksums are saved in `data/benchmark_cache/`; encoder metadata is in `data/model_cache/assets.json`. Preparation and runs use local files and do not download assets automatically.
 
-The study saves `runs.csv`, `summary.json`, and each backend's logs. Relevance judgments are in `data/evaluation_queries.json`; they are synthetic, author-defined, and pending team review. Sessions reuse held-out traces and are not independent real-user sessions.
+## Main experiments
 
-Give an attacker **only its view and the allowed session membership**. Keep `evaluator_only.json` separate: it contains undisclosed topic and relevance labels. Example attacker views and predictions are saved under each backend's `example_known_only/` and `example_clustering/` folders.
+| Dataset | Task | Prepared subset |
+|---|---|---|
+| CQADupStack | Infer one of twelve community topics | 6,000 posts, 576 human target questions; synthetic linked histories |
+| MultiDoc2Dial | Infer one of four service domains | 2,771 chunks, 200 human-authored constructed dialogues; original turn order |
 
-## Run the defense comparison
+For each dataset, prepare the subset, run both attacks, then generate the report:
 
-```bash
-python defense_experiment.py results/project_evaluation results/defense_evaluation
+```sh
+python -m experiments prepare cqadupstack
+python -m experiments run cqadupstack
+python -m experiments report results/benchmarks/cqadupstack/run
+
+python -m experiments prepare multidoc2dial
+python -m experiments run multidoc2dial
+python -m experiments report results/benchmarks/multidoc2dial/run
 ```
 
-This reuses saved traces and mixes real fetches with dummy record IDs. The client keeps its original top-three results. It can reduce inference by a separate fetch-log observer, while the search server still sees the real search results. A full-download model keeps the query local and fetches all 24 records. Costs count records, not measured bytes or latency. See the [defense results](docs/04_DEFENSE_RESULTS.md).
+The run compares hard and soft known-label evidence, human/template/varied authored probes, fixed and adaptive selection, and linked-history lengths. It saves retrieval quality alongside attack accuracy. Candidate probe responses are precomputed locally; the counted query budget includes only selected probes, and adaptive selection cannot inspect future responses.
 
-## Phase 2 development runs
+Each dataset writes `results/benchmarks/DATASET/data/` and `run/`. Run outputs include `REPORT.md`, tables, plots, ID-only views, evaluation files, protocols and source snapshots. Evaluator-only labels are separate from attacker views.
 
-Phase 2 now exports actual ciphertexts and scores into separate attacker views:
+Existing output directories are preserved. For another run, use an unused path:
 
-```bash
-python phase2_export.py results/phase2/new_export
-python phase2_views.py results/phase2/new_export/views/combined/attacker_view.json
-python phase2_evaluate.py results/phase2/new_export results/phase2/new_attacks
+```sh
+python -m experiments run cqadupstack --output results/benchmarks/cqadupstack/repeat
 ```
 
-These are development traces. Fixed log, score, and encrypted-geometry attacks run on the same exports, with private labels opened only after predictions are saved. The matched-ID check found no exact cross-topic matches in the current traces. Use new output directories to preserve earlier runs.
+Use `--keys 1` for a smaller run, or `--embedding lsa` for a separate TF-IDF/LSA control. These change the experiment and do not reproduce the reported three-key BGE results. Embedding caches can resume; attack runs are not automatically resumed.
 
-## Smaller demos
+## Related topics, fresh data and padding
 
-```bash
-python cloak_spike.py
-python leakage_experiment.py compare results/new_comparison --approximation-factor 1.5
-python sweep_experiment.py results/new_sweep --keys 10
-python -m unittest discover -s tests -v
+After both main runs are complete at their default paths:
+
+```sh
+python -m experiments checks prepare
+python -m experiments checks related
+python -m experiments checks fresh
+python -m experiments checks padding
+python -m experiments checks stronger
+python -m experiments checks report
 ```
 
-The paired demo uses the earlier eight-question workload. The sweep compares factors 1, 1.5, 2, 4, and 7.2. Encrypted search defaults to cosine; `--metric dot_product` selects the earlier scoring method. Overlap measures agreement with plaintext; relevance metrics measure whether judged useful chunks were returned.
+These checks compare related versus separated rival communities with shared anchor documents/questions, confirm the frozen attack on source-disjoint CQADupStack data, and simulate random cover fetches. The stronger controls test clean IDs from the attacker's own probes and analytical noise correction. They were added after initial padding results and are exploratory.
 
-## Main files
+Read `results/final_checks/REPORT.md`. Padding only changes a **fetch-only observer's** view; it does not hide true result IDs from the search server. Fetch counts are simulated costs, not measured latency or bandwidth. For a repeat, pass the same unused `--root results/final_checks_repeat` to all six commands. These checks require the full three-key main runs, original embedding caches and unchanged probe bank at the default paths.
 
-| Path | Purpose |
-|------|---------|
-| `evaluate_project.py` | Label-budget, relevance, and session study |
-| `defense_experiment.py` | Fetch padding, search-server controls, and a full-download model |
-| `phase2_export.py`, `phase2_views.py` | Phase 2 ciphertext/score exports and isolated replay |
-| `phase2_attack.py`, `phase2_evaluate.py` | Allowed-view attacks and paired development scoring |
-| `phase2_match.py` | Exact-ID matching and conditional analysis |
-| `data/evaluation_queries.json` | Separate test questions and relevance judgments |
-| `log_attack.py` | Attacks saved logs; supports direct voting and clustering |
-| `leakage_experiment.py` | Shared retrieval and leakage harness |
-| `sweep_experiment.py` | Metric checks and factor/key sweep |
-| `cloak/` | Cloaked SDK and retrieval helpers |
-| `game3.py` | Earlier plaintext baseline with private-embedding calibration |
-| `rag_leak_sim.py`, `game1*.py`, `game2*.py` | Earlier simulations and security games |
+## Additional datasets
 
-Game 3 remains a baseline with extra attacker knowledge. Phase 1 attacks receive logs and limited known labels. Phase 2 tests scores and ciphertext relationships; exact matched-ID feasibility is documented. Larger evaluation, judgment review, and the final write-up remain WIP.
+```sh
+python -m experiments download topiocqa fiqa qrecc
+
+python -m experiments prepare topiocqa
+python -m experiments run topiocqa
+python -m experiments report results/benchmarks/topiocqa/run
+
+python -m experiments prepare fiqa
+python -m experiments run fiqa
+
+python -m experiments prepare qrecc
+```
+
+- **TopiOCQA:** small article-tracking pilot over supplied gold Wikipedia passages, with public candidate article titles. Compares pooled and latest-query evidence, including true article switches. It is not a full-Wikipedia benchmark.
+- **FiQA:** retrieval controls only; writes its report during the run. Financial-subtopic labels are not reviewed, so topic-inference accuracy is not reported.
+- **QReCC:** question/rewriting annotations and audit only. The original passage corpus and retrieval experiments are deferred. The commands above do not download its 27.5 GB corpus. An explicit later download is `python -m experiments download qrecc --include-qrecc-corpus`; it verifies the archive without extracting it or starting experiments.
+
+## Code layout
+
+| Location | Purpose |
+|---|---|
+| `experiments/__main__.py` | Common download, prepare, run, report and checks commands |
+| `benchmark_data.py`, `additional_data.py`, `assets.py` | Explicit dataset and model downloads |
+| `benchmark_prepare.py`, `additional_prepare.py` | Fixed subsets, query splits and relevance annotations |
+| `benchmark_run.py`, `benchmark_report.py` | Shared attack evaluation and reporting |
+| `known_attack.py`, `probe_attack.py` | Graph-based label inference and query-based ID associations |
+| `crypto.py`, `common.py` | Local SDK encryption and shared helpers |
+| `final_checks.py`, `padding.py`, `final_report.py` | Matched-topic, fresh-data and defense checks |
+| `retrieval_run.py` | Retrieval-only control for FiQA |
+| `data/benchmark_probes.json` | Frozen template and assistant-authored probe bank |
+| `tests/` | Attack, data-split, runner and original-file checks |
+
+Python filenames in the table are under `experiments/`. Earlier AG News and 20 Newsgroups controlled studies remain available; see [their commands](docs/controlled_studies.md). Their settings and percentages differ from the main human-question benchmarks.
+
+## Tests and command help
+
+```sh
+python -m unittest discover -s tests
+python -m experiments --help
+```
