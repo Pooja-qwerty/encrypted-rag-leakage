@@ -1,0 +1,11 @@
+# References
+
+The known-label co-retrieval graph, spectral grouping, and label propagation/fusion approach follows Zhang et al., [“More Than You Expect!”: Leakage-Abuse Attacks on Encrypted Vector Search](https://arxiv.org/abs/2611.27174), 2026 preprint. This is an independent implementation, not a claim that the baseline method originated in this project.
+
+The history aggregation and chosen-probe comparisons are our experimental extensions. Implementation choices include four grouping coordinates, a 16-coordinate eigensolver call, propagation weight 0.95, group fusion weight 0.25, and smoothing 1. Exact author sampling details are not claimed.
+
+Active retrieval uses the [IronCore Alloy SDK](https://github.com/IronCoreLabs/ironcore-alloy). Public data are [AG News](https://huggingface.co/datasets/fancyzhx/ag_news) and [20 Newsgroups](https://scikit-learn.org/stable/datasets/real_world.html#the-20-newsgroups-text-dataset); known-label embeddings use [BGE-base-en-v1.5](https://huggingface.co/BAAI/bge-base-en-v1.5).
+
+Human-question benchmarks use [CQADupStack](https://github.com/D1Doris/CQADupStack), distributed in the [BEIR retrieval layout](https://github.com/beir-cellar/beir/wiki/Datasets-available), and [MultiDoc2Dial](https://aclanthology.org/2021.emnlp-main.498/). The optional download mirror uses the BEIR team's [corpus/query files](https://huggingface.co/datasets/BeIR/cqadupstack) and [relevance annotations](https://huggingface.co/datasets/BeIR/cqadupstack-qrels); repository revisions and file provenance are recorded locally.
+
+Additional data are [TopiOCQA](https://aclanthology.org/2022.tacl-1.27/), using the authors' [question and gold-passage release](https://huggingface.co/datasets/McGill-NLP/TopiOCQA); [FiQA](https://huggingface.co/datasets/BeIR/fiqa), using BEIR corpus/questions/qrels; and [QReCC](https://github.com/apple-aiml-research/ml-qrecc), whose question annotations are cached from the [research mirror](https://huggingface.co/datasets/slupart/qrecc). The deferred original QReCC passage archive is documented in the [authors' Zenodo release](https://zenodo.org/records/5760304). Mirror revisions and file checksums are recorded. The pilot/subset constructions are ours and are not official leaderboard evaluations.

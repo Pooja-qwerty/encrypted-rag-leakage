@@ -1,0 +1,339 @@
+{
+  "provenance": {
+    "author": "Codex assistant, 2026-11-27; no external generation API",
+    "prompt": "For the ten previously unused public 20 Newsgroups categories below, write ten search questions with explicit facets, then a separate set of sixteen natural target questions per category. Use only public topic meanings. Do not inspect new source documents, retrieval traces, or test outcomes. Use a comparable level of specificity for paired facet templates. Freeze before retrieval.",
+    "limits": "Probe and target banks share an assistant author and are not human-written or independently authored. Distinct question text does not establish semantic independence. Human review and human-written controls remain future work. Exact model version, generation latency and token usage were not captured. Previous aggregate results were known."
+  },
+  "topics": {
+    "alt.atheism": {
+      "facets": ["arguments about atheism and evidence", "atheism and the burden of proof", "atheistic accounts of morality", "agnosticism versus atheism", "the problem of evil", "religion and scientific explanations", "arguments about the existence of gods", "atheist interpretations of religious experience", "secular ethics and religious authority", "atheism and philosophical skepticism"],
+      "probes": [
+        "What kinds of evidence do atheists consider relevant when discussing the existence of gods?",
+        "Who bears the burden of proof in an argument between an atheist and a believer?",
+        "How do atheists explain moral obligations without appealing to commands from a god?",
+        "What is the difference between being agnostic and lacking belief in a deity?",
+        "How does the problem of evil challenge belief in an all powerful benevolent god?",
+        "How do atheists distinguish scientific explanations from claims based on supernatural causes?",
+        "What objections do atheists raise against philosophical arguments for the existence of God?",
+        "How might an atheist evaluate someone else's claim of a personal religious experience?",
+        "What arguments support secular ethical reasoning rather than relying on religious authority?",
+        "How does philosophical skepticism influence atheists when assessing claims about gods and miracles?"
+      ],
+      "targets": [
+        "Can disbelief in supernatural beings coexist with a sense of purpose?",
+        "Is refusing a religious claim equivalent to proving that it is false?",
+        "Why do some nonbelievers criticize appeals to faith as a way of knowing?",
+        "Could a society develop rules of conduct without a sacred text?",
+        "Does the diversity of religions affect the credibility of any one tradition?",
+        "How do skeptics respond to reports of miraculous events?",
+        "What is meant by a naturalistic view of the universe?",
+        "Can an atheist acknowledge uncertainty about ultimate questions?",
+        "What problems arise when defining a god in a philosophical debate?",
+        "Why might someone leave a religion after examining its claims?",
+        "Does an explanation of the universe require a supernatural designer?",
+        "How do nonreligious people discuss responsibility for their actions?",
+        "Are arguments from popularity persuasive evidence for a religious belief?",
+        "How can people disagree about religion without misrepresenting each other's views?",
+        "What is the distinction between criticizing a belief and criticizing its believers?",
+        "Why do atheists sometimes object to treating scripture as historical proof?"
+      ]
+    },
+    "comp.os.ms-windows.misc": {
+      "facets": ["Microsoft Windows installation", "Windows application crashes", "Windows virtual memory", "Windows printer configuration", "Windows startup configuration", "Windows file associations", "Windows program compatibility", "Windows system resources", "Windows networking setup", "Windows display drivers"],
+      "probes": [
+        "What should I check when Microsoft Windows installation stops before copying all the files?",
+        "How can I diagnose a Windows application that repeatedly reports a general protection fault?",
+        "How does Windows virtual memory affect applications when physical memory becomes nearly full?",
+        "What steps help configure a printer when Windows applications cannot produce readable output?",
+        "How can Windows startup settings be changed to prevent an unwanted program from loading?",
+        "How does Windows decide which application opens a file with a particular extension?",
+        "Why might an older DOS program behave differently when it runs under Microsoft Windows?",
+        "How can Windows run out of system resources even when free memory appears available?",
+        "What should be checked when Windows cannot access shared files on a local network?",
+        "How can an incompatible Windows display driver cause crashes or unreadable screen output?"
+      ],
+      "targets": [
+        "My Windows program freezes when I switch tasks; what should I investigate?",
+        "How do I change the default program for opening a text file in Windows?",
+        "Can a damaged Windows configuration file prevent the desktop from starting?",
+        "Why does Windows report insufficient resources after several applications have been opened?",
+        "What can cause a Windows application to print blank pages?",
+        "How should swap file size be chosen for an older Windows machine?",
+        "Why does a DOS game fail inside a Windows session?",
+        "How can I restore a usable video mode after installing a Windows driver?",
+        "What does a general protection fault message indicate in Windows?",
+        "How can I remove a program from the Windows startup group?",
+        "Why are network drives available in one Windows session but missing in another?",
+        "What can cause copied text to disappear from the Windows clipboard?",
+        "How do I troubleshoot a missing font in a Windows application?",
+        "Why might installing software overwrite a Windows library needed by another program?",
+        "What should I save before reinstalling an existing Windows system?",
+        "How can Windows configuration changes affect the amount of conventional DOS memory?"
+      ]
+    },
+    "comp.sys.mac.hardware": {
+      "facets": ["Macintosh memory upgrades", "Macintosh SCSI devices", "Macintosh startup failures", "Macintosh monitor connections", "Macintosh processor upgrades", "Macintosh hard disk replacement", "Macintosh peripheral compatibility", "Macintosh cooling and power", "Macintosh expansion cards", "Macintosh keyboard and mouse hardware"],
+      "probes": [
+        "How do I determine which memory modules will work in an older Macintosh computer?",
+        "How should SCSI termination be configured when connecting external disks to a Macintosh?",
+        "What hardware problems can cause a Macintosh to display a sad Mac at startup?",
+        "What adapters are needed to connect a third party monitor to a Macintosh computer?",
+        "What compatibility issues arise when installing a processor accelerator in an older Macintosh?",
+        "How do I choose a replacement internal hard drive for an older Macintosh system?",
+        "How can I check whether a peripheral supports the connectors used by my Macintosh?",
+        "Can a failing Macintosh power supply cause unexpected shutdowns during normal computer use?",
+        "What distinguishes NuBus expansion cards from other kinds of Macintosh hardware expansion options?",
+        "How can I diagnose an intermittent ADB keyboard or mouse connection on a Macintosh?"
+      ],
+      "targets": [
+        "My Macintosh makes a startup sound but never reaches the desktop; could hardware be responsible?",
+        "How can I tell whether a Macintosh has enough addressable RAM for an upgrade?",
+        "Can two SCSI devices use the same ID on a Macintosh?",
+        "Why does connecting an external Macintosh disk prevent another drive from working?",
+        "What should I check before purchasing a used Macintosh monitor?",
+        "How does a Macintosh accelerator affect compatibility with existing expansion cards?",
+        "Is a replacement Macintosh hard disk limited by the machine's controller?",
+        "What symptoms suggest a weak battery on an older Macintosh motherboard?",
+        "How can I identify the expansion slots inside my Macintosh?",
+        "Why might a Macintosh restart when a new peripheral is attached?",
+        "Can a damaged ADB cable make both the mouse and keyboard stop responding?",
+        "What hardware changes help a compact Macintosh run more reliably?",
+        "How can I verify that a memory upgrade is recognized by my Macintosh?",
+        "Why would a Macintosh display lose synchronization after changing monitors?",
+        "What precautions matter when opening a Macintosh to replace internal components?",
+        "How do I distinguish a noisy Macintosh fan from a failing disk?"
+      ]
+    },
+    "comp.windows.x": {
+      "facets": ["X Window display authorization", "X server configuration", "X Window remote applications", "X resources and defaults", "X Window managers", "X keyboard mappings", "X fonts and font paths", "X color allocation", "X display geometry", "X toolkit application behavior"],
+      "probes": [
+        "Why does an X Window application report that it cannot open the specified display?",
+        "What configuration problems can prevent an X server from starting on a workstation?",
+        "How can an X client running on another machine display windows on my workstation?",
+        "How do X resource settings change the appearance and behavior of graphical client applications?",
+        "What responsibilities belong to an X window manager rather than the X server itself?",
+        "How can keyboard mappings be changed when an X application receives the wrong symbols?",
+        "How does the X font path affect whether a client can load its requested font?",
+        "Why can an X application fail to allocate colors on a shared graphical display?",
+        "How are X geometry options used to specify an application's initial window size and position?",
+        "How do X toolkit settings influence widget behavior across different graphical client applications?"
+      ],
+      "targets": [
+        "What should DISPLAY contain when running an X client over a network?",
+        "How does xauth differ from allowing an entire host with xhost?",
+        "Why does an X application ignore the colors in my resource file?",
+        "How can I remap Caps Lock to Control in an X session?",
+        "What makes a window manager different from a desktop application under X?",
+        "How do I investigate a missing fixed font error from an X client?",
+        "Why does a remote X program fail while local graphical applications still work?",
+        "What does a bad display name mean in an X error message?",
+        "How can multiple X screens be addressed on the same workstation?",
+        "Why do some X programs consume all available colormap entries?",
+        "What role does an application class name play in matching X resources?",
+        "How can an X terminal window be placed at a specific corner of the screen?",
+        "What happens when an X client loses its connection to the server?",
+        "How can I select a different window manager for a new X session?",
+        "Why might an X application receive unexpected mouse button events?",
+        "How should font aliases be configured for an X server?"
+      ]
+    },
+    "misc.forsale": {
+      "facets": ["buying used computer equipment", "selling secondhand electronics", "negotiating prices in classified advertisements", "shipping a used item", "describing an item's condition for sale", "payment for a private sale", "local pickup of used goods", "bundling items in a classified listing", "checking a seller's offer", "listing accessories included in a sale"],
+      "probes": [
+        "What information should a buyer request when considering used computer equipment in a classified advertisement?",
+        "How should a seller describe secondhand electronic equipment when advertising it for a private sale?",
+        "How can a buyer negotiate a reasonable price for an item advertised in the classifieds?",
+        "Who usually pays shipping costs when a used item is sold through a classified listing?",
+        "What details help distinguish a working used item from one being sold for spare parts?",
+        "What payment arrangements should buyers and sellers discuss before completing a private classified sale?",
+        "What should be agreed before arranging local pickup of an item offered for sale?",
+        "When does selling several related items together make a classified advertisement more attractive to buyers?",
+        "How can someone evaluate whether a secondhand seller's offer includes the item they actually need?",
+        "Why should a classified listing specify which cables manuals and accessories are included with an item?"
+      ],
+      "targets": [
+        "Is this used stereo still available, and what is the asking price?",
+        "Would a seller consider an offer below the listed price for a monitor?",
+        "What should I ask about the condition of a secondhand camera before buying it?",
+        "Can I arrange to collect an advertised desk locally rather than have it shipped?",
+        "How should an advertisement state that the buyer pays postage?",
+        "What details belong in a listing for several used computer components?",
+        "Should a seller mention that an item no longer has its original packaging?",
+        "How can a buyer confirm which accessories come with a used printer?",
+        "What does best offer mean in a private sale listing?",
+        "How should the price of a used textbook collection be advertised?",
+        "What should buyers check when equipment is described as untested?",
+        "Could a seller offer a discount when several listed items are purchased together?",
+        "How can a classified advertisement clearly distinguish a wanted item from one for sale?",
+        "What should a buyer verify before sending payment for an advertised item?",
+        "How can a seller explain minor cosmetic damage in a secondhand listing?",
+        "What information helps estimate shipping costs for a heavy item being sold privately?"
+      ]
+    },
+    "rec.motorcycles": {
+      "facets": ["motorcycle helmet selection", "motorcycle chain maintenance", "motorcycle cornering technique", "motorcycle engine starting problems", "motorcycle protective clothing", "motorcycle tire pressure", "motorcycle braking technique", "motorcycle carburetor adjustment", "motorcycle touring preparation", "buying a used motorcycle"],
+      "probes": [
+        "What should a motorcyclist check when choosing a helmet that fits securely and comfortably?",
+        "How do chain tension and lubrication affect the reliability of a motorcycle's final drive?",
+        "What role does countersteering play when a rider turns a motorcycle at road speeds?",
+        "What problems can cause a motorcycle engine to crank without starting after winter storage?",
+        "How do motorcycle jackets gloves and boots help protect a rider during a crash?",
+        "How does incorrect tire pressure affect a motorcycle's handling and stability on the road?",
+        "How should a motorcycle rider coordinate front and rear brakes during a controlled emergency stop?",
+        "What symptoms suggest that a motorcycle's carburetors need cleaning or adjustment for normal running?",
+        "What maintenance checks should a rider perform before setting out on a long motorcycle trip?",
+        "What signs of damage or neglect should someone inspect before buying a used motorcycle?"
+      ],
+      "targets": [
+        "How can I tell whether a motorcycle helmet is too loose?",
+        "Why does my motorcycle chain develop tight spots as the rear wheel turns?",
+        "What should a new rider practice before carrying a passenger?",
+        "How can a motorcyclist improve visibility to other road users?",
+        "What causes a motorcycle to hesitate when the throttle is opened?",
+        "How should motorcycle tires be checked before a long ride?",
+        "Why does a motorcycle clutch drag when the lever is pulled?",
+        "What should I inspect after dropping a motorcycle at low speed?",
+        "How can luggage affect the handling of a touring motorcycle?",
+        "What distinguishes shaft drive from chain drive on a motorcycle?",
+        "How do riders prepare for braking on a wet road?",
+        "What can cause a motorcycle battery to discharge while the bike is parked?",
+        "How should a motorcycle be prepared for several months in storage?",
+        "What questions should I ask when buying my first used bike?",
+        "Why might a motorcycle weave at higher road speeds?",
+        "How can protective riding gear balance ventilation and abrasion resistance?"
+      ]
+    },
+    "sci.crypt": {
+      "facets": ["public key encryption", "cryptographic key distribution", "digital signature verification", "cryptographic hash functions", "symmetric encryption algorithms", "encryption export restrictions", "cryptographic random numbers", "password based encryption", "cryptographic backdoors and escrow", "cryptanalysis of encrypted messages"],
+      "probes": [
+        "How does public key encryption allow someone to send a message without sharing a secret beforehand?",
+        "What makes securely distributing encryption keys difficult when many people need to communicate privately?",
+        "How does verifying a digital signature establish that a message came from the expected sender?",
+        "What properties distinguish a cryptographic hash function from an ordinary checksum used for error detection?",
+        "What are the practical differences between symmetric encryption and public key encryption for long messages?",
+        "How have export restrictions affected the availability and distribution of strong cryptographic software?",
+        "Why can predictable random numbers undermine an otherwise strong cryptographic system or encryption protocol?",
+        "How can a weak password make encrypted data vulnerable even when the cipher itself is strong?",
+        "What privacy concerns arise when a cryptographic system includes government access or key escrow?",
+        "What information can a cryptanalyst exploit when attempting to recover an encrypted message without its key?"
+      ],
+      "targets": [
+        "Why is reusing a one time pad dangerous for message confidentiality?",
+        "How can I check that a public encryption key belongs to its claimed owner?",
+        "What does an attacker learn from observing repeated encrypted messages?",
+        "How does a message authentication code differ from a digital signature?",
+        "What makes brute force key search impractical for a sufficiently large key space?",
+        "Can compressing a message before encrypting it affect cryptanalysis?",
+        "What is the role of a nonce in an encryption protocol?",
+        "Why does cryptographic software need a trustworthy source of randomness?",
+        "What security assumptions underlie the RSA public key system?",
+        "How does key revocation help when a private signing key is compromised?",
+        "Why should a cipher be evaluated even when its algorithm is publicly known?",
+        "What are the arguments against requiring escrowed encryption keys?",
+        "How do block cipher modes affect the patterns visible in ciphertext?",
+        "What risks arise when a password is used directly as an encryption key?",
+        "How can two parties agree on a shared secret over an observed channel?",
+        "What does a collision mean for the security of a cryptographic hash?"
+      ]
+    },
+    "soc.religion.christian": {
+      "facets": ["Christian interpretations of scripture", "Christian understandings of salvation", "Christian prayer and worship", "Christian baptism practices", "Christian teachings about Jesus", "Christian church traditions", "Christian forgiveness and repentance", "Christian understandings of the Trinity", "Christian interpretations of resurrection", "Christian faith and everyday conduct"],
+      "probes": [
+        "How do Christians approach passages of scripture that appear to have several possible interpretations?",
+        "How do Christian traditions explain the relationship between faith grace and salvation through Christ?",
+        "What purposes do prayer and communal worship serve in the life of a Christian believer?",
+        "Why do Christian churches differ about when and how baptism should be performed for believers?",
+        "How do Christian teachings describe the significance of Jesus Christ for humanity's relationship with God?",
+        "What roles do church tradition and scriptural authority play in different branches of Christianity?",
+        "How are repentance and forgiveness understood within Christian teaching about a person's relationship with God?",
+        "How do Christians explain belief in the Trinity while maintaining that there is only one God?",
+        "Why is the resurrection of Jesus central to Christian beliefs about hope and eternal life?",
+        "How do Christian believers apply their faith when making moral decisions in ordinary daily life?"
+      ],
+      "targets": [
+        "What does the New Testament teach about loving one's enemies?",
+        "How do different churches understand the meaning of communion?",
+        "Why do some Christians practice infant baptism while others do not?",
+        "How can a believer reconcile unanswered prayer with trust in God?",
+        "What does justification mean in Christian theology?",
+        "How is the Holy Spirit understood in the life of the church?",
+        "What role do the Gospels play in understanding the ministry of Jesus?",
+        "How do Christians distinguish repentance from simply feeling guilty?",
+        "Why is Easter significant in Christian worship?",
+        "What responsibilities do Christians see toward poor and vulnerable people?",
+        "How do church communities decide which teachings are essential to their faith?",
+        "What does the parable of the prodigal son communicate about forgiveness?",
+        "How do Christians explain the relationship between the Old and New Testaments?",
+        "What is meant by following Christ in everyday decisions?",
+        "Why do Christians disagree about the authority of church leaders?",
+        "How do Christian traditions discuss hope beyond death?"
+      ]
+    },
+    "talk.politics.misc": {
+      "facets": ["government taxation policy", "political representation and elections", "public spending priorities", "civil liberties and government power", "political campaign financing", "federal versus state authority", "welfare and social policy", "political media coverage", "government accountability", "economic regulation debates"],
+      "probes": [
+        "What arguments do political participants make for different approaches to taxation and raising government revenue?",
+        "How do electoral rules influence political representation and the ability of voters to hold officials accountable?",
+        "What disagreements arise when governments decide how to divide public spending among competing social priorities?",
+        "How do political debates balance civil liberties against claims that government needs additional powers?",
+        "What concerns do critics raise about the influence of campaign contributions on elected political officials?",
+        "How do disagreements over federal and state authority shape debates about domestic government policy?",
+        "What tradeoffs are debated when proposing reforms to welfare programs and other government social assistance?",
+        "How can the selection and framing of news stories influence public debate about political issues?",
+        "What mechanisms can citizens use to demand accountability when public officials misuse their government positions?",
+        "How do supporters and opponents of government regulation argue about its effects on economic activity?"
+      ],
+      "targets": [
+        "How should a government weigh deficit reduction against spending on public services?",
+        "What are the arguments for limits on the terms of elected officials?",
+        "How can lobbying affect the way legislation is written?",
+        "Why do people disagree over whether tax rates are fair?",
+        "What problems arise when election districts are drawn to favor one party?",
+        "How can voters judge conflicting claims about a government's economic record?",
+        "What role should local government have in addressing homelessness?",
+        "How do political parties decide which policy issues to emphasize?",
+        "What are the advantages and disadvantages of public financing for elections?",
+        "How can freedom of information rules improve oversight of public institutions?",
+        "Why do debates about government budgets involve competing definitions of fairness?",
+        "What arguments are made for changing how social benefits are administered?",
+        "How should conflicts of interest involving public officials be handled?",
+        "What influence do opinion polls have on political campaigning?",
+        "Why do people disagree over the proper size of government?",
+        "How can constitutional limits shape domestic political reform proposals?"
+      ]
+    },
+    "talk.religion.misc": {
+      "facets": ["comparisons between religious traditions", "new religious movements", "religious conversion experiences", "interpretations of sacred texts across religions", "religious freedom and tolerance", "religious claims about the afterlife", "religious authority and dissent", "spiritual practices across religions", "religious identity and community", "interfaith theological disagreements"],
+      "probes": [
+        "How do different religious traditions explain the relationship between human life and a spiritual reality?",
+        "What questions arise when evaluating the teachings and social practices of a new religious movement?",
+        "How do people describe the reasons for converting from one religious tradition to another?",
+        "How do religious communities approach disagreements about the meaning and authority of their sacred texts?",
+        "What tensions can arise between protecting religious freedom and criticizing the practices of religious groups?",
+        "How do beliefs about an afterlife differ among religious traditions and spiritual movements around the world?",
+        "How do religious groups respond when members challenge the authority or teachings of their leaders?",
+        "What roles do meditation ritual and other spiritual practices play in different religious communities?",
+        "How does belonging to a religious community influence a person's sense of identity and social obligations?",
+        "What makes theological disagreements between different religions difficult to resolve through ordinary public discussion?"
+      ],
+      "targets": [
+        "How do religious traditions differ in their understanding of reincarnation?",
+        "What distinguishes a personal spiritual experience from membership in an organized religion?",
+        "How can members evaluate claims made by a charismatic religious leader?",
+        "Why do some religious movements separate themselves from mainstream society?",
+        "What challenges arise in a family whose members follow different religions?",
+        "How do religious rituals create a sense of shared belonging?",
+        "What issues are debated when a new spiritual movement gains followers?",
+        "How can interfaith dialogue address incompatible claims about ultimate truth?",
+        "Why might a person combine practices from more than one religion?",
+        "How do religious groups decide whether a teaching is a legitimate interpretation?",
+        "What can make leaving a close religious community socially difficult?",
+        "How do beliefs about spiritual authority differ across traditions?",
+        "What tensions arise between religious tolerance and doctrinal exclusivity?",
+        "How are claims of prophecy assessed within different religious communities?",
+        "What role does personal testimony play in religious conversion?",
+        "How do different religions explain the purpose of spiritual discipline?"
+      ]
+    }
+  }
+}

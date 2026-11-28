@@ -1,0 +1,5 @@
+numpy>=2.0
+scikit-learn>=1.5
+ironcore-alloy>=0.16
+matplotlib>=3.9
+scipy>=1.14
