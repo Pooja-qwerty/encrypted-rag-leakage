@@ -187,6 +187,10 @@ def run(prepared, output, embedding='bge', key_count=3, orders=(1701,1702,1703),
         quality.append({'configuration':configuration,'key':key,**retrieval_quality(data['targets'],returned[target_positions],[r['id'] for r in data['records']])})
         all_fits={}
         for family,library in data['probes'].items():
+            if len(library) < max(budgets):
+                print(f"Skipping active probing for {family}: only {len(library)} probes available, need {max(budgets)}")
+                continue
+            
             family_path=path/family; family_path.mkdir()
             view={'topics':topics,'record_ids':ids,'probes':[
                 {**logs[lookup[query['id']]],'probe_topic':query['topic']} for query in library]}

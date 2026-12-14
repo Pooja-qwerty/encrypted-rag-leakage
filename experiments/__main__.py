@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-PRIMARY = ('cqadupstack', 'multidoc2dial')
+PRIMARY = ('cqadupstack', 'multidoc2dial', 'msmarco')
 ADDITIONAL = ('topiocqa', 'fiqa', 'qrecc')
 DATASETS = PRIMARY + ADDITIONAL
 BENCHMARKS = Path('results/benchmarks')
@@ -26,6 +26,9 @@ def parser():
     run.add_argument('--keys', type=int, default=3)
     run.add_argument('--embedding', choices=('bge', 'lsa'), default='bge')
     report = commands.add_parser('report', help='Generate a main benchmark or TopiOCQA report')
+    plots = commands.add_parser('plots', help='Generate known-label attack plots from an existing run')
+    plots.add_argument('run', type=Path, help='Run directory (e.g. results/benchmarks/cqadupstack/run)')
+    plots.add_argument('--out', type=Path, default=None, help='Output directory (default: RUN/plots)')
     report.add_argument('run', type=Path, help='Run directory; FiQA writes its report during run')
     checks = commands.add_parser('checks', help='Matched rivals, fresh data and cover-fetch checks')
     checks.add_argument('action', choices=('prepare', 'related', 'fresh', 'padding', 'stronger', 'report'))
@@ -37,6 +40,10 @@ def main(argv=None):
     cli = parser(); args = cli.parse_args(argv)
     if args.command == 'download':
         datasets = args.datasets or list(PRIMARY)
+        if 'msmarco' in datasets:
+            from .msmarco_data import download as download_msmarco
+            download_msmarco(root='data/benchmark_cache')
+            datasets = [d for d in datasets if d != 'msmarco']
         if args.include_qrecc_corpus and 'qrecc' not in datasets:
             cli.error('--include-qrecc-corpus requires qrecc in the dataset list')
         primary = [name for name in datasets if name in PRIMARY]
@@ -52,11 +59,15 @@ def main(argv=None):
         fetch(model_only=True)
     elif args.command == 'prepare':
         output = args.output or BENCHMARKS / args.dataset / ('annotations' if args.dataset == 'qrecc' else 'data')
-        if args.dataset in PRIMARY:
+        if args.dataset == 'msmarco':
+            from .msmarco_prepare import prepare as prepare_msmarco
+            prepare_msmarco(cache='data/benchmark_cache', output=output)
+        elif args.dataset in PRIMARY:
             from .benchmark_prepare import prepare
+            prepare(args.dataset, Path('data/benchmark_cache'), output)
         else:
             from .additional_prepare import prepare
-        prepare(args.dataset, Path('data/benchmark_cache'), output)
+            prepare(args.dataset, Path('data/benchmark_cache'), output)
     elif args.command == 'run':
         if args.keys < 1:
             cli.error('--keys must be positive')
@@ -70,6 +81,9 @@ def main(argv=None):
     elif args.command == 'report':
         from .benchmark_report import run
         run(args.run)
+    elif args.command == 'plots':
+        from .known_plots import run
+        run(args.run, args.out)
     elif args.command == 'checks':
         if args.action == 'prepare':
             from .final_checks import prepare
