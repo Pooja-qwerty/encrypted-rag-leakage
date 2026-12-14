@@ -6,7 +6,7 @@ We test two attacks: **known-label inference**, which starts with a small set of
 
 The experiments use BGE embeddings and the **IronCore Alloy SDK / Cloaked AI** for local vector encryption, with plaintext controls and three encrypted keys at approximation factor 1.5. Retrieval runs locally over encrypted vectors; no hosted service or answer-generation model is required. The attacker receives ID-only traces, its own probe intents and any explicitly disclosed labels. Target query text, private documents, embeddings and keys remain outside its view.
 
-Read [RESULTS.md](RESULTS.md) for findings and limits, and [REFERENCES.md](REFERENCES.md) for sources and attribution.
+Read [RESULTS.md](RESULTS.md) for findings and limits, and [REFERENCES.md](REFERENCES.md) for sources and attribution. For a full command walkthrough from setup to plots, including MS MARCO, see [QUICKSTART.md](QUICKSTART.md).
 
 ## Setup
 
