@@ -31,6 +31,27 @@ def _get_config(dataset):
 
 # --- Individual Plots ---
 
+def plot_pairwise_advantage(known, dataset, out):
+    """Game-aligned pairwise advantage vs label fraction."""
+    frac_target, scenario, chance, name, _ = _get_config(dataset)
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    fractions = sorted({r["known_fraction"] for r in known})
+    for method, color, marker in [("hard", "#377eb8", "o"), ("soft", "#e66101", "s")]:
+        rows = _select(known, configuration="cloaked_1.5", method=method,
+                       history_length=4, scenario=scenario)
+        advs = []
+        for f in fractions:
+            vals = [r["pairwise_advantage_mean"] for r in rows
+                    if r["known_fraction"] == f and r.get("pairwise_advantage_mean") is not None]
+            advs.append(np.mean(vals) if vals else np.nan)
+        ax.plot([f * 100 for f in fractions], advs, marker=marker, color=color, label=method, linewidth=2)
+    ax.axhline(0, color="gray", linestyle=":", linewidth=1, label="chance (0)")
+    ax.set(xlabel="Known label fraction (%)", ylabel="Pairwise advantage",
+           title=f"{dataset}: pairwise advantage (game-aligned), H=4, encrypted",
+           ylim=(-0.2, 1.0))
+    ax.grid(alpha=0.2); ax.legend()
+    fig.tight_layout(); fig.savefig(out, dpi=160); plt.close(fig)
+
 def plot_acc_vs_labels(known, dataset, out):
     frac_target, scenario, chance, name, _ = _get_config(dataset)
     fig, ax = plt.subplots(figsize=(7, 4.5))
@@ -165,6 +186,32 @@ def plot_comparison_encryption(out_dir):
     ax.set_ylim(0, 100); ax.grid(alpha=0.2, axis="y"); ax.legend()
     fig.tight_layout(); fig.savefig(out_dir / "comparison_encryption.png", dpi=200); plt.close(fig)
 
+def plot_comparison_pairwise(out_dir):
+    datasets = [("cqadupstack", "CQADupStack (12 topics)", "#377eb8"),
+                ("multidoc2dial", "MultiDoc2Dial (4 topics)", "#4daf4a"),
+                ("msmarco", "MS MARCO (4 topics)", "#e66101")]
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for dataset, label, color in datasets:
+        run_dir = BENCHMARKS / dataset / "run"
+        if not (run_dir / "known_summary.json").exists(): continue
+        known = json.loads((run_dir / "known_summary.json").read_text())
+        _, scenario, _, _, _ = _get_config(dataset)
+        rows = _select(known, configuration="cloaked_1.5", method="soft",
+                       scenario=scenario, history_length=4)
+        fractions = sorted({r["known_fraction"] for r in rows})
+        advs = []
+        for f in fractions:
+            vals = [r["pairwise_advantage_mean"] for r in rows
+                    if r["known_fraction"] == f and r.get("pairwise_advantage_mean") is not None]
+            advs.append(np.mean(vals) if vals else np.nan)
+        ax.plot([f * 100 for f in fractions], advs, marker="o", color=color, label=label, linewidth=2)
+    ax.axhline(0, color="gray", linestyle=":", linewidth=1, label="chance (0)")
+    ax.set(xlabel="Known label fraction (%)", ylabel="Pairwise advantage",
+           title="Game-aligned advantage across datasets (Soft, H=4, Cloaked 1.5)",
+           ylim=(-0.2, 1.0))
+    ax.grid(alpha=0.2); ax.legend(loc="upper left")
+    fig.tight_layout(); fig.savefig(out_dir / "comparison_pairwise_3_datasets.png", dpi=200); plt.close(fig)
+
 if __name__ == "__main__":
     out_dir = BENCHMARKS / "plots_all"
     out_dir.mkdir(exist_ok=True, parents=True)
@@ -181,12 +228,14 @@ if __name__ == "__main__":
         plot_encryption_overhead(known, ds, out / "encryption_overhead.png")
         plot_hard_vs_soft(known, ds, out / "hard_vs_soft.png")
         plot_heatmap(run_dir, ds, out / "per_topic_heatmap.png")
-        print(f"  Saved 5 plots for {ds} to {out}")
+        plot_pairwise_advantage(known, ds, out / "pairwise_advantage.png")
+        print(f"  Saved 6 plots for {ds} to {out}")
 
     print("Generating comparison plots...")
     plot_comparison_3_datasets(out_dir)
     plot_comparison_hard_vs_soft(out_dir)
     plot_comparison_encryption(out_dir)
-    print(f"  Saved 3 comparison plots to {out_dir}")
+    plot_comparison_pairwise(out_dir)
+    print(f"  Saved 4 comparison plots to {out_dir}")
     
     print(f"Done. All plots are in {out_dir}")
