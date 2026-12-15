@@ -95,22 +95,39 @@ def histories(data, lengths, repeats=50):
                 output[('synthetic_'+scenario,length)]=(groups.tolist(),truth)
     return output
 
+def pairwise_accuracy(agg, truth):
+    """Two-topic game accuracy: share of wrong topics the true topic outranks (ties count half)."""
+    n,c=agg.shape
+    true=agg[np.arange(n),truth][:,None]
+    wins=(true>agg+1e-12)+0.5*(np.abs(true-agg)<=1e-12)
+    wins[np.arange(n),truth]=0
+    return wins.sum(axis=1)/(c-1)
 
 def score(scores, groups, truth):
-    prediction=fair_predictions(np.array([scores[group].mean(axis=0) for group in groups]))
+    agg=np.array([scores[group].mean(axis=0) for group in groups])
+    prediction=fair_predictions(agg)
     success=prediction[np.arange(len(truth)),truth]
-    per_topic=[success[truth==topic].mean() for topic in sorted(set(truth.tolist()))]
+    topics=sorted(set(truth.tolist()))
+    per_topic=[success[truth==topic].mean() for topic in topics]
+    pair=pairwise_accuracy(agg,truth)
+    pair_topic=[pair[truth==topic].mean() for topic in topics]
     return {'accuracy':float(np.mean(per_topic)),'histories':len(groups),
-            'represented_topics':len(per_topic),'unique_unordered_histories':len({tuple(sorted(g)) for g in groups})}
-
+            'represented_topics':len(per_topic),'unique_unordered_histories':len({tuple(sorted(g)) for g in groups}),
+            'pairwise_accuracy':float(np.mean(pair_topic))}
 
 def aggregate(rows, fields):
     groups=defaultdict(list)
     for row in rows:
-        groups[tuple(row[field] for field in fields)].append(row['accuracy'])
-    return [{**dict(zip(fields,key)),'accuracy_mean':float(np.mean(values)),
-             'repeat_sd':float(np.std(values)),'measurements':len(values)} for key,values in sorted(groups.items())]
-
+        groups[tuple(row[field] for field in fields)].append(row)
+    out=[]
+    for key,members in sorted(groups.items()):
+        values=[row['accuracy'] for row in members]
+        item={**dict(zip(fields,key)),'accuracy_mean':float(np.mean(values)),
+              'repeat_sd':float(np.std(values)),'measurements':len(values)}
+        if all('pairwise_accuracy' in row for row in members):
+            item['pairwise_advantage_mean']=float(np.mean([2*row['pairwise_accuracy']-1 for row in members]))
+        out.append(item)
+    return out
 
 def run(prepared, output, embedding='bge', key_count=3, orders=(1701,1702,1703), label_seeds=(0,1,2), root_key=None):
     prepared,output=Path(prepared),Path(output)
