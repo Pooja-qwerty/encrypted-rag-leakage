@@ -129,6 +129,35 @@ def plot_heatmap(run_dir, dataset, out):
 
 # --- Comparison Plots ---
 
+def plot_comparison_history_length(out_dir):
+    """Three-panel history-length comparison across datasets."""
+    datasets = [
+        ("cqadupstack", 0.01, "synthetic_pure", "CQADupStack"),
+        ("multidoc2dial", 0.01, "natural_dialogue", "MultiDoc2Dial"),
+        ("msmarco", 0.05, "synthetic_pure", "MS MARCO"),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.5), sharey=True)
+    for ax, (ds, frac, scen, title) in zip(axes, datasets):
+        run_dir = BENCHMARKS / ds / "run"
+        if not (run_dir / "known_summary.json").exists():
+            ax.set_title(f"{title} (missing)"); continue
+        known = json.loads((run_dir / "known_summary.json").read_text())
+        rows = [r for r in known
+                if r["configuration"] == "cloaked_1.5" and r["method"] == "soft"
+                and abs(r["known_fraction"] - frac) < 1e-9 and r["scenario"] == scen]
+        hs = sorted({r["history_length"] for r in rows})
+        accs = [np.mean([r["accuracy_mean"] for r in rows if r["history_length"] == h]) * 100 for h in hs]
+        ax.plot(hs, accs, marker="o", color="#e66101", linewidth=2)
+        chance = 100/12 if ds == "cqadupstack" else 100/4
+        ax.axhline(chance, color="gray", linestyle=":", linewidth=1, label=f"chance ({chance:.1f}%)")
+        ax.set(xlabel="History length H", title=f"{title} (soft, {frac*100:g}% labels)")
+        ax.grid(alpha=0.2); ax.set_ylim(0, 100)
+        ax.legend(fontsize=8)
+    axes[0].set_ylabel("Topic accuracy (%)")
+    fig.tight_layout()
+    fig.savefig(out_dir / "comparison_history_length.png", dpi=180)
+    plt.close(fig)
+
 def plot_comparison_3_datasets(out_dir):
     datasets = [("cqadupstack", "CQADupStack (12 topics)", "#377eb8"), ("multidoc2dial", "MultiDoc2Dial (4 topics)", "#4daf4a"), ("msmarco", "MS MARCO (4 topics)", "#e66101")]
     fig, ax = plt.subplots(figsize=(8, 5))
@@ -236,6 +265,7 @@ if __name__ == "__main__":
     plot_comparison_hard_vs_soft(out_dir)
     plot_comparison_encryption(out_dir)
     plot_comparison_pairwise(out_dir)
-    print(f"  Saved 4 comparison plots to {out_dir}")
+    plot_comparison_history_length(out_dir) 
+    print(f"  Saved 5 comparison plots to {out_dir}")
     
     print(f"Done. All plots are in {out_dir}")
