@@ -31,6 +31,27 @@ def _get_config(dataset):
 
 # --- Individual Plots ---
 
+def plot_pairwise_advantage(known, dataset, out):
+    """Game-aligned pairwise advantage vs label fraction."""
+    frac_target, scenario, chance, name, _ = _get_config(dataset)
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    fractions = sorted({r["known_fraction"] for r in known})
+    for method, color, marker in [("hard", "#377eb8", "o"), ("soft", "#e66101", "s")]:
+        rows = _select(known, configuration="cloaked_1.5", method=method,
+                       history_length=4, scenario=scenario)
+        advs = []
+        for f in fractions:
+            vals = [r["pairwise_advantage_mean"] for r in rows
+                    if r["known_fraction"] == f and r.get("pairwise_advantage_mean") is not None]
+            advs.append(np.mean(vals) if vals else np.nan)
+        ax.plot([f * 100 for f in fractions], advs, marker=marker, color=color, label=method, linewidth=2)
+    ax.axhline(0, color="gray", linestyle=":", linewidth=1, label="chance (0)")
+    ax.set(xlabel="Known label fraction (%)", ylabel="Pairwise advantage",
+           title=f"{dataset}: pairwise advantage (game-aligned), H=4, encrypted",
+           ylim=(-0.2, 1.0))
+    ax.grid(alpha=0.2); ax.legend()
+    fig.tight_layout(); fig.savefig(out, dpi=160); plt.close(fig)
+
 def plot_acc_vs_labels(known, dataset, out):
     frac_target, scenario, chance, name, _ = _get_config(dataset)
     fig, ax = plt.subplots(figsize=(7, 4.5))
@@ -108,6 +129,35 @@ def plot_heatmap(run_dir, dataset, out):
 
 # --- Comparison Plots ---
 
+def plot_comparison_history_length(out_dir):
+    """Three-panel history-length comparison across datasets."""
+    datasets = [
+        ("cqadupstack", 0.01, "synthetic_pure", "CQADupStack"),
+        ("multidoc2dial", 0.01, "natural_dialogue", "MultiDoc2Dial"),
+        ("msmarco", 0.05, "synthetic_pure", "MS MARCO"),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.5), sharey=True)
+    for ax, (ds, frac, scen, title) in zip(axes, datasets):
+        run_dir = BENCHMARKS / ds / "run"
+        if not (run_dir / "known_summary.json").exists():
+            ax.set_title(f"{title} (missing)"); continue
+        known = json.loads((run_dir / "known_summary.json").read_text())
+        rows = [r for r in known
+                if r["configuration"] == "cloaked_1.5" and r["method"] == "soft"
+                and abs(r["known_fraction"] - frac) < 1e-9 and r["scenario"] == scen]
+        hs = sorted({r["history_length"] for r in rows})
+        accs = [np.mean([r["accuracy_mean"] for r in rows if r["history_length"] == h]) * 100 for h in hs]
+        ax.plot(hs, accs, marker="o", color="#e66101", linewidth=2)
+        chance = 100/12 if ds == "cqadupstack" else 100/4
+        ax.axhline(chance, color="gray", linestyle=":", linewidth=1, label=f"chance ({chance:.1f}%)")
+        ax.set(xlabel="History length H", title=f"{title} (soft, {frac*100:g}% labels)")
+        ax.grid(alpha=0.2); ax.set_ylim(0, 100)
+        ax.legend(fontsize=8)
+    axes[0].set_ylabel("Topic accuracy (%)")
+    fig.tight_layout()
+    fig.savefig(out_dir / "comparison_history_length.png", dpi=180)
+    plt.close(fig)
+
 def plot_comparison_3_datasets(out_dir):
     datasets = [("cqadupstack", "CQADupStack (12 topics)", "#377eb8"), ("multidoc2dial", "MultiDoc2Dial (4 topics)", "#4daf4a"), ("msmarco", "MS MARCO (4 topics)", "#e66101")]
     fig, ax = plt.subplots(figsize=(8, 5))
@@ -165,6 +215,32 @@ def plot_comparison_encryption(out_dir):
     ax.set_ylim(0, 100); ax.grid(alpha=0.2, axis="y"); ax.legend()
     fig.tight_layout(); fig.savefig(out_dir / "comparison_encryption.png", dpi=200); plt.close(fig)
 
+def plot_comparison_pairwise(out_dir):
+    datasets = [("cqadupstack", "CQADupStack (12 topics)", "#377eb8"),
+                ("multidoc2dial", "MultiDoc2Dial (4 topics)", "#4daf4a"),
+                ("msmarco", "MS MARCO (4 topics)", "#e66101")]
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for dataset, label, color in datasets:
+        run_dir = BENCHMARKS / dataset / "run"
+        if not (run_dir / "known_summary.json").exists(): continue
+        known = json.loads((run_dir / "known_summary.json").read_text())
+        _, scenario, _, _, _ = _get_config(dataset)
+        rows = _select(known, configuration="cloaked_1.5", method="soft",
+                       scenario=scenario, history_length=4)
+        fractions = sorted({r["known_fraction"] for r in rows})
+        advs = []
+        for f in fractions:
+            vals = [r["pairwise_advantage_mean"] for r in rows
+                    if r["known_fraction"] == f and r.get("pairwise_advantage_mean") is not None]
+            advs.append(np.mean(vals) if vals else np.nan)
+        ax.plot([f * 100 for f in fractions], advs, marker="o", color=color, label=label, linewidth=2)
+    ax.axhline(0, color="gray", linestyle=":", linewidth=1, label="chance (0)")
+    ax.set(xlabel="Known label fraction (%)", ylabel="Pairwise advantage",
+           title="Game-aligned advantage across datasets (Soft, H=4, Cloaked 1.5)",
+           ylim=(-0.2, 1.0))
+    ax.grid(alpha=0.2); ax.legend(loc="upper left")
+    fig.tight_layout(); fig.savefig(out_dir / "comparison_pairwise_3_datasets.png", dpi=200); plt.close(fig)
+
 if __name__ == "__main__":
     out_dir = BENCHMARKS / "plots_all"
     out_dir.mkdir(exist_ok=True, parents=True)
@@ -181,12 +257,15 @@ if __name__ == "__main__":
         plot_encryption_overhead(known, ds, out / "encryption_overhead.png")
         plot_hard_vs_soft(known, ds, out / "hard_vs_soft.png")
         plot_heatmap(run_dir, ds, out / "per_topic_heatmap.png")
-        print(f"  Saved 5 plots for {ds} to {out}")
+        plot_pairwise_advantage(known, ds, out / "pairwise_advantage.png")
+        print(f"  Saved 6 plots for {ds} to {out}")
 
     print("Generating comparison plots...")
     plot_comparison_3_datasets(out_dir)
     plot_comparison_hard_vs_soft(out_dir)
     plot_comparison_encryption(out_dir)
-    print(f"  Saved 3 comparison plots to {out_dir}")
+    plot_comparison_pairwise(out_dir)
+    plot_comparison_history_length(out_dir) 
+    print(f"  Saved 5 comparison plots to {out_dir}")
     
     print(f"Done. All plots are in {out_dir}")
