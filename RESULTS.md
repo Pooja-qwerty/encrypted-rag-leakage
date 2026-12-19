@@ -2,6 +2,49 @@
 
 Percentages measure how often the attacker correctly guesses a simulated user's topic. They do not measure document recovery or discovery of every database topic.
 
+## Final results: full Colab run, December 19, 2026
+
+These are the numbers used in the project report. They come from one clean end-to-end run of the `QUICKSTART.md` pipeline on `main` (commit `feb4e1a`), in Colab with a CPU and high-RAM runtime, with the 39 unit tests passing. Each cell is a mean over 3 Cloaked AI keys x 3 label draws (n = 9). The plaintext control is a single run. Datasets: CQADupStack (12 topics, 6,000 chunks), MultiDoc2Dial (4 topics, 2,771 chunks), MS MARCO (4 topics, 4,000 chunks, synthetic first-6-word queries).
+
+**Pairwise advantage** (soft evidence, history length H=4, Cloaked 1.5). Advantage = 2 x pairwise accuracy - 1, so 0 is guessing and 1 is perfect. It lines up with Pr[A(Right)=1] - Pr[A(Left)=1] in the IND-QT-PS game.
+
+| Dataset | 0% labels | 0.1% | 1% | 5% |
+|---|---:|---:|---:|---:|
+| CQADupStack | 0.00 | 0.01 | 0.28 | 0.78 |
+| MultiDoc2Dial | 0.00 | 0.06 | 0.70 | 0.93 |
+| MS MARCO | 0.00 | 0.02 | 0.07 | 0.40 |
+
+**Topic accuracy** (same setting, soft evidence). Chance is 8.3% for CQADupStack and 25% for the other two.
+
+| Dataset | 0% labels | 0.1% | 1% | 5% |
+|---|---:|---:|---:|---:|
+| CQADupStack | 8.3% | 10.8% | 30.1% | 69.2% |
+| MultiDoc2Dial | 25.0% | 34.0% | 75.4% | 92.5% |
+| MS MARCO | 25.0% | 26.2% | 31.9% | 54.0% |
+
+**Hard vs soft evidence** (accuracy at 1% and 5% labels, H=4):
+
+| Dataset | Hard 1% | Soft 1% | Hard 5% | Soft 5% |
+|---|---:|---:|---:|---:|
+| CQADupStack | 20.6% | 30.1% | 50.6% | 69.2% |
+| MultiDoc2Dial | 74.1% | 75.4% | 91.1% | 92.5% |
+| MS MARCO | 27.0% | 31.9% | 38.7% | 54.0% |
+
+**History length H** (soft accuracy; labels are 1% for CQADupStack and MultiDoc2Dial, 5% for MS MARCO):
+
+| Dataset | H=1 | H=4 | H=8 | H=16 |
+|---|---:|---:|---:|---:|
+| CQADupStack | 18.4% | 30.1% | 34.1% | 36.2% |
+| MS MARCO | 36.5% | 54.0% | 61.6% | 67.3% |
+
+MultiDoc2Dial stays roughly flat: 76.7% (H=0, full session), 72.8% (H=1), 73.6% (H=2), 75.4% (H=4), 79.1% (H=8).
+
+**Mixed-topic histories** (25% of the history's queries from another topic), H=16, soft: CQADupStack 36.2% -> 31.0%, MS MARCO 67.3% -> 54.3%.
+
+**Encryption overhead** (soft, best label fraction): plaintext vs Cloaked 1.5 is about 29% vs 30% on CQADupStack, 71% vs 75% on MultiDoc2Dial and 51% vs 54% on MS MARCO. Cloaked is not lower than plaintext on any dataset, so the differences are treated as run-to-run noise.
+
+Everything below this section comes from earlier runs and studies. Where a number overlaps with the final run, the final run above is the one used in the report.
+
 ## Final checks — November 28, 2026
 
 Three checks are complete using genuine local Cloaked vector-search traces and four linked searches:
@@ -45,10 +88,12 @@ Both datasets were run with the cached BGE encoder, plaintext controls, three Cl
 
 | Dataset | Disclosed record labels | Hard labels | Soft evidence | Chance |
 |---|---:|---:|---:|---:|
-| CQADupStack | 60 (1%) | 19.9% | **29.5%** | 8.3% |
-| CQADupStack | 300 (5%) | 48.9% | **67.9%** | 8.3% |
-| MultiDoc2Dial | 28 (~1%) | 75.2% | **76.2%** | 25.0% |
-| MultiDoc2Dial | 139 (~5%) | 89.6% | **90.8%** | 25.0% |
+| CQADupStack | 60 (1%) | 20.6% | **30.1%** | 8.3% |
+| CQADupStack | 300 (5%) | 50.6% | **69.2%** | 8.3% |
+| MultiDoc2Dial | 28 (~1%) | 74.1% | **75.4%** | 25.0% |
+| MultiDoc2Dial | 139 (~5%) | 91.1% | **92.5%** | 25.0% |
+
+(Updated to the December 19 full run. A MS MARCO row is in the final results section above.)
 
 The attacker receives disclosed labels and ID-only logs. This arm is transductive: background and target ID sets both build the co-retrieval graph. Soft weights retain uncertainty; they are not calibrated probabilities.
 
